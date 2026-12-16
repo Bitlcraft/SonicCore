@@ -53,7 +53,7 @@ Copy-Item -Force (Join-Path $Root "scripts\install-all.ps1") (Join-Path $StageZi
 Copy-Item -Force (Join-Path $Root "scripts\uninstall-all.ps1") (Join-Path $StageZipDir "scripts")
 Copy-Item -Force (Join-Path $Root "scripts\download-models.ps1") (Join-Path $StageZipDir "scripts")
 Copy-Item -Force (Join-Path $Root "LICENSE") $StageZipDir
-Copy-Item -Force (Join-Path $Root "README.md") $StageZipDir
+Copy-Item -Force (Join-Path $Root "README*.md") $StageZipDir
 
 $OrtDll = Join-Path $Root "assets\models\onnxruntime.dll"
 if (Test-Path $OrtDll) {

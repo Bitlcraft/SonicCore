@@ -1,0 +1,11 @@
+﻿SonicCore — Important Driver & Anti-Cheat Notice
+
+1. Temporary Test Signature (Windows Test Mode):
+   SonicCore installs a custom C++ WDM WaveRT virtual kernel driver (SonicCoreVad.sys).
+   Because this open-source build uses a temporary local test certificate instead of a commercial EV / Microsoft WHQL signature, Windows Test Signing (bcdedit /set testsigning on) must be enabled to load the driver.
+
+2. Anti-Cheat Compatibility Warning:
+   While Windows Test Signing mode is active ("Test Mode" watermark in the corner), some kernel-level anti-cheats — such as Riot Vanguard (Valorant) or FACEIT Anti-Cheat — may show warnings or refuse to run.
+
+3. Clean Removal:
+   You can uninstall SonicCore anytime via Windows Settings -> Apps -> SonicCore. The uninstaller completely removes the driver & service and offers to turn Test Signing back off.

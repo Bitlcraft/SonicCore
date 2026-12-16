@@ -1,105 +1,130 @@
-# SonicCore — Native Windows Audio Studio
+<div align="center">
 
-**Быстрая, полностью нативная замена SteelSeries Sonar для Windows 10/11 (x64)** на базе **Rust + C++ WDM/WaveRT драйвера ядра**, без Electron, браузерных движков и Python.
+# SonicCore — Native Audio Studio
 
----
+**Ultra-fast, native Windows 10/11 audio mixer, real-time DSP engine & WDM WaveRT virtual driver**  
+Built purely in **Rust + C++ WDM** — **zero Electron, zero Chromium, zero Python.**
 
-## Интерфейс
+<p>
+  <a href="https://github.com/Bitlcraft/SonicCore/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Bitlcraft/SonicCore?style=for-the-badge&color=6366f1&label=Release" alt="Latest Release">
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0ea5e9?style=for-the-badge&logo=windows" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20C%2B%2B%20WDM-f97316?style=for-the-badge" alt="Rust + C++ WDM">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/Bitlcraft/SonicCore?style=for-the-badge&color=22c55e" alt="MIT License">
+  </a>
+</p>
 
-### Микшер (6 каналов + ChatMix + маршрутизация приложений)
-![Микшер SonicCore](docs/images/mixer.png)
+**English** · [🇷🇺 Русский](README.ru.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇪 Deutsch](README.de.md) · [🇨🇳 简体中文](README.zh-CN.md)
 
-### Эквалайзер и 7.1 HRTF Spatial Audio (Игра / Чат / Медиа / Вспом.)
-![Канал Игра — эквалайзер и 7.1 Spatial Audio](docs/images/channel-game.png)
-
-### Микрофон и AI-шумоподавление (RNNoise + ONNX)
-![Канал Микрофон — эквалайзер и AI-шумодав](docs/images/channel-mic.png)
-
-### Диспетчер устройств, резервное переключение, автопрофили и хоткеи
-![Диспетчер устройств SonicCore](docs/images/device-manager.png)
-
----
-
-## Возможности
-
-- **Нативный kernel-драйвер (`SonicCoreVad.sys`, C++ WDM/PortCls WaveRT)** — создаёт 5 независимых виртуальных аудиоустройств Windows без WDK `devcon.exe` на конечном ПК (установка и удаление встроены через Win32 SetupAPI):
-  - `SonicCore Game` (до 7.1 Surround, 24-bit / 44.1–96 kHz)
-  - `SonicCore Chat` (Stereo, 24-bit / 48 kHz)
-  - `SonicCore Media` (до 7.1, 24-bit / 44.1–96 kHz)
-  - `SonicCore Aux` (до 7.1, 24-bit / 44.1–96 kHz)
-  - `SonicCore Mic` (виртуальный микрофон, 24-bit / 48 kHz)
-- **Фоновая Windows-служба `SonicCoreSvc`** (`AUTO_START`, зависимость от `AudioSrv`, поток MMCSS *Pro Audio*):
-  - 10-полосный параметрический эквалайзер (Biquad Peak/Shelf/Pass) + макрорегуляторы (Бас / Голос / Высокие) и импорт/экспорт **EqualizerAPO / AutoEq `.txt`**;
-  - 7.1 Binaural HRTF **Spatial Audio** с интерактивным радаром (режимы наушников и динамиков, Производительность ↔ Погружение, Расстояние);
-  - гибридный **AI-шумодав**: встроенный **RNNoise** (`nnnoiseless`, веса ~85.5 КБ скомпилированы внутри сервиса) + динамический загрузчик кастомных `.onnx`-моделей (`ort` + `onnxruntime.dll`), а также подавитель фона («Фон»), импульсных щелчков («Удар»), авто-калибруемый **Noise Gate**, **Компрессор**, **Smart Volume** и **ChatMix**;
-  - сглаженный 4-точечный Hermite-ресемплер с anti-aliasing LPF и замкнутым PI-регулятором дрейфа;
-  - **двусторонняя синхронизация громкости** и мута каждого виртуального канала (`SonicCore Game/Chat/Media/Aux/Mic`) с системным микшером Windows / YASB / клавишами громкости;
-  - автопереключение физического устройства по списку приоритетов, резервный fallback при загрузке и отключении наушников, автопереключение игровых пресетов.
-- **Лёгкий GPU-интерфейс (`soniccore-ui.exe`, Rust `eframe`/`egui` + `wgpu`)**:
-  - адаптивная вёрстка от `520×420` до 4K, сворачивание в трей (иконка + мини-микшер), флаг `--tray` для автозапуска с Windows и защита от дублей окна;
-  - drag-and-drop маршрутизация активных аудиосессий Windows между виртуальными каналами (`IAudioPolicyConfigFactory`);
-  - RU / EN переключение языка интерфейса.
+</div>
 
 ---
 
-## Установка (для пользователей)
+> [!WARNING]
+> **Temporary Driver Signature (`Test Signing`) & Anti-Cheat Notice**  
+> The virtual kernel audio driver (`SonicCoreVad.sys`) is signed with a **temporary local self-signed test certificate** (rather than a commercial EV / Microsoft WHQL attestation signature). Installing the driver enables Windows **Test Signing mode** (`bcdedit /set testsigning on`, which displays the *"Test Mode"* watermark and requires 1 reboot).  
+> - **Without Test Signing, Windows will NOT load `SonicCoreVad.sys`.**  
+> - **Anti-cheats may complain or refuse to launch** while Windows Test Signing mode is active (especially kernel anti-cheats such as **Riot Vanguard / Valorant**, **FACEIT AC**, and similar).  
+> - You can cleanly revert everything at any time using the built-in Windows uninstaller or `uninstall-all.ps1`, which offers to turn Test Signing back off (`bcdedit /set testsigning off`).
 
-Скачайте установщик из раздела **[Releases](../../releases)**:
+---
 
-### Вариант 1: Обычный установщик (рекомендуется)
-1. Запустите **`SonicCore-Setup-vX.Y.Z-x64.exe`** от имени Администратора.
-2. Выберите нужные опции (установка драйвера/службы, автозапуск в трее, ярлык).
-3. Если Windows **Test Signing** был выключен, установщик включит его автоматически и попросит **1 раз перезагрузить ПК** для загрузки kernel-драйвера.
+## Gallery
 
-### Вариант 2: Портативный архив (`SonicCore-vX.Y.Z-win64.zip`)
-1. Распакуйте архив в удобную папку.
-2. От имени Администратора выполните:
+<div align="center">
+
+| 6-Channel Mixer & App Routing | Parametric EQ & 7.1 HRTF Spatial |
+| :---: | :---: |
+| ![Mixer](docs/images/mixer.png) | ![Game Channel EQ & Spatial](docs/images/channel-game.png) |
+
+| Mic & Hybrid AI Noise Cancellation | Device Manager, Fallback & Hotkeys |
+| :---: | :---: |
+| ![Mic AI Denoiser](docs/images/channel-mic.png) | ![Device Manager](docs/images/device-manager.png) |
+
+</div>
+
+---
+
+## Why SonicCore?
+
+| Component | Technology | Role |
+| :--- | :--- | :--- |
+| **Kernel Audio Driver** | C++ WDM / PortCls WaveRT (`SonicCoreVad.sys`) | Creates 5 independent Windows audio endpoints (`Game`, `Chat`, `Media`, `Aux`, `Mic`), up to 7.1 Surround & 24-bit / 96 kHz |
+| **Background Service** | Rust Windows Service (`SonicCoreSvc`, `AUTO_START`) | Runs continuously in `Session 0` on MMCSS *Pro Audio* priority — handles DSP, volume sync, fallback, and game profiles even when the UI is closed |
+| **DSP Engine** | Pure Rust lock-free pipeline (`soniccore-dsp`) | 10-band Parametric EQ, 7.1 Binaural HRTF Spatial, RNNoise + custom `.onnx` denoiser, Noise Gate, Compressor, Smart Volume, ChatMix, anti-aliasing Hermite resampler |
+| **Desktop UI & Tray** | Native GPU Rust UI (`eframe` / `egui` / `wgpu`) | Responsive `520×420` to 4K layout, system tray mini-mixer, `--tray` silent autostart, RU/EN localization, drag-and-drop Windows session routing |
+| **Zero-WDK Driver Setup** | Native Win32 SetupAPI inside `soniccore-service.exe` | Installs & uninstalls `ROOT\SonicCoreVad` without needing WDK `devcon.exe` on end-user PCs |
+
+---
+
+## Key Features
+
+- **5 Virtual Audio Channels**: `SonicCore Game`, `SonicCore Chat`, `SonicCore Media`, `SonicCore Aux`, and `SonicCore Mic`.
+- **Two-Way Windows Volume Sync**: Adjusting volume or mute in Windows Sound / taskbar / YASB / media keys syncs seamlessly with SonicCore faders (and vice versa).
+- **10-Band Parametric EQ + AutoEq**: Interactive frequency response graph, Sub-Bass/Bass/Voice/Treble macros, plus **EqualizerAPO / AutoEq `.txt`** import & export.
+- **7.1 Binaural HRTF Spatial Audio**: Interactive 360° speaker radar with Headphone & Speaker modes, Performance ↔ Immersion tuning, and Distance control.
+- **Hybrid AI Noise Cancellation**: Built-in **RNNoise** (`nnnoiseless`, ~85.5 KB weights compiled inside the service) + dynamic `.onnx` model loader (`ort` + `onnxruntime.dll`), Background & Impact transient suppression, Auto-threshold **Noise Gate**, **Compressor**, **Smart Volume**, and **ChatMix**.
+- **Smart Device Manager**: Physical output/input priority list with automatic boot & disconnect fallback, automatic Game Profile preset switching, and global hotkeys.
+
+---
+
+## Installation (Windows 10 / 11 x64)
+
+Download the latest release from **[Releases](../../releases)**:
+
+### Option 1: Windows Installer Wizard (Recommended)
+1. Download and run **`SonicCore-Setup-vX.Y.Z-x64.exe`** as Administrator (supports English, Russian, German, and Ukrainian).
+2. Choose components (virtual driver + Windows service, optional `--tray` autostart, optional Desktop shortcut).
+3. If **Test Signing** was off, the installer enables `bcdedit /set testsigning on` and prompts for **1 reboot** so Windows loads `SonicCoreVad.sys`.
+
+### Option 2: Portable ZIP Archive
+1. Extract **`SonicCore-vX.Y.Z-win64.zip`**.
+2. Run PowerShell as Administrator in the extracted folder:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-all.ps1 -SkipBuild
    ```
 
-> **Важно про «Тестовый режим» Windows (Test Signing):**  
-> Архитектура x64 Windows запрещает загрузку драйверов ядра (`.sys`), не имеющих дорогостоящей коммерческой подписи EV Code Signing / Microsoft Hardware Dev Center attestation. Поэтому бесплатная open-source сборка подписывается локальным тестовым сертификатом и включает `bcdedit /set testsigning on` — отсюда водяной знак «Тестовый режим» на рабочем столе. **Без `testsigning on` тестово подписанный `SonicCoreVad.sys` Windows не загрузит** (также некоторые kernel-античиты уровня Valorant Vanguard / FACEIT AC не разрешают запуск при активном `testsigning`). При удалении SonicCore деинсталлятор сам предложит отключить Тестовый режим обратно (`bcdedit /set testsigning off`).
+---
+
+## Running in the Background (UI Closed vs Tray)
+
+- **Closing with `[X]`**: Minimizes the window to the system tray — **100% of features remain active**.
+- **Fully exiting (`Tray → Quit`) or before logging in**:
+  - **Still works automatically**: Virtual endpoints, DSP audio processing (EQ, Spatial, Denoise, Smart Volume, ChatMix), physical headset fallback, and game profile auto-switching (running in `SonicCoreSvc`, `Session 0`).
+  - **Requires UI running in tray (`--tray`)**: Tray icon/mini-mixer, global hotkeys (`RegisterHotKey`), and auto-capturing *newly opened* app sessions (Windows isolates `IAudioSessionManager2` to user `Session 1`).
 
 ---
 
-## Как работает в фоне / автозапуск
+## Uninstallation
 
-- **Драйвер `SonicCoreVad` и служба `SonicCoreSvc`** работают в системной `Session 0` постоянно с момента старта Windows, **даже если окно UI полностью закрыто**: продолжают работать все 5 виртуальных каналов, весь DSP (эквалайзер, Spatial 7.1, шумодав, Smart Volume, ChatMix), резервное переключение устройств и авто-профили игр.
-- **UI-процесс в трее (`soniccore-ui.exe --tray`)** (включается тумблером *«Диспетчер устройств → Автозапуск приложения с Windows (в трее)»* или галочкой в установщике) нужен дополнительно только для системного трея, глобальных горячих клавиш (`RegisterHotKey`) и авто-перехвата *новых* запущенных приложений в пользовательской `Session 1`. При нажатии `[X]` окно просто сворачивается в трей.
-
----
-
-## Удаление
-
-- **Через Windows:** *Параметры → Приложения → Установленные приложения → SonicCore → Удалить* (или через меню Пуск).  
-  Деинсталлятор остановит и удалит службу `SonicCoreSvc`, удалит виртуальное устройство `ROOT\SonicCoreVad` и пакет драйвера из DriverStore, очистит записи `MMDevices` и автозапуск, а также спросит, удалять ли сохранённые пресеты (`%ProgramData%\SonicCore`) и отключать ли `Test Signing`.
-- **Через PowerShell (если ставили из исходников):**
+- **Via Windows Settings**: *Settings → Apps → Installed apps → SonicCore → Uninstall* (or Start Menu).
+  Cleanly stops UI & `SonicCoreSvc`, removes `ROOT\SonicCoreVad`, deletes `SonicCoreVad.inf` from DriverStore, cleans `MMDevices` & registry autostart, and asks whether to remove presets (`%ProgramData%\SonicCore`) and disable **Test Signing** (`bcdedit /set testsigning off`).
+- **Via PowerShell**:
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\uninstall-all.ps1 -RemoveConfig -DisableTestSigning
   ```
 
 ---
 
-## Сборка из исходников (Windows x64)
+## Building from Source
 
-Требования:
+Requirements:
 - Rust toolchain (`x86_64-pc-windows-msvc`)
-- Visual Studio C++ Build Tools + Windows WDK `10.0.26100.0` (для компиляции kernel `.sys`)
-- Опционально **Inno Setup 6** (для сборки `SonicCore-Setup-*.exe`)
+- Visual Studio C++ Build Tools + Windows WDK `10.0.26100.0` (for compiling `SonicCoreVad.sys`)
+- Optional: **Inno Setup 6** (to build `SonicCore-Setup-*.exe`)
 
 ```powershell
-# 1. Опционально скачать onnxruntime.dll в assets\models\
+# 1. Optional: download native onnxruntime.dll into assets\models\
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\download-models.ps1
 
-# 2. Собрать и подписать драйвер ядра, прогнать тесты и собрать release-бинарники
+# 2. Build & test-sign kernel driver, run workspace tests, and package dist\ artifacts
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-release.ps1 -Version 0.1.0
 ```
 
-Готовые `SonicCore-Setup-v0.1.0-x64.exe` и `SonicCore-v0.1.0-win64.zip` появятся в папке `dist\`.
-
 ---
 
-## Лицензия
+## License
 
-Проект распространяется под лицензией [MIT](LICENSE).
+Licensed under the [MIT License](LICENSE).

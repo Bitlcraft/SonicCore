@@ -39,24 +39,40 @@ UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName} — Native Audio Studio
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"; InfoBeforeFile: "notice-en.txt"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"; InfoBeforeFile: "notice-ru.txt"
+Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"; InfoBeforeFile: "notice-uk.txt"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"; InfoBeforeFile: "notice-de.txt"
 
 [CustomMessages]
-english.TaskDriver=Install Virtual Audio Driver & Windows Service (enables Test Signing; 1 reboot if newly enabled)
-russian.TaskDriver=Установить виртуальный аудиодрайвер SonicCoreVad и службу SonicCoreSvc (включит Test Signing)
+english.TaskDriver=Install Virtual Audio Driver & Windows Service (enables Test Signing; anti-cheats may complain)
+russian.TaskDriver=Установить аудиодрайвер SonicCoreVad и службу (временная подпись / Test Signing — возможны жалобы античитов)
+ukrainian.TaskDriver=Встановити аудіодрайвер SonicCoreVad і службу (тимчасовий підпис / Test Signing — можливі попередження античитів)
+german.TaskDriver=Virtuellen Audiotreiber & Dienst installieren (Test Signing aktivieren; Anti-Cheat-Hinweise möglich)
 english.TaskAutostart=Launch SonicCore minimized to system tray on Windows startup
 russian.TaskAutostart=Запускать SonicCore в системном трее при старте Windows
+ukrainian.TaskAutostart=Запускати SonicCore у системному треї під час старту Windows
+german.TaskAutostart=SonicCore beim Windows-Start minimiert im Tray starten
 english.TaskDesktop=Create a Desktop shortcut
 russian.TaskDesktop=Создать ярлык на рабочем столе
+ukrainian.TaskDesktop=Створити ярлик на робочому столі
+german.TaskDesktop=Desktop-Verknüpfung erstellen
 english.LaunchApp=Launch SonicCore now
 russian.LaunchApp=Запустить SonicCore сейчас
+ukrainian.LaunchApp=Запустити SonicCore зараз
+german.LaunchApp=SonicCore jetzt starten
 english.UninstConfirmConfig=Do you also want to delete saved SonicCore presets and configuration files (%ProgramData%\SonicCore)?
 russian.UninstConfirmConfig=Удалить также сохранённые настройки и пресеты SonicCore (%ProgramData%\SonicCore)?
-english.UninstConfirmTestSign=Windows Test Signing mode is currently enabled. Turn Test Signing OFF now? (Requires reboot to hide the Test Mode watermark; keep ON if other unsigned test drivers use it.)
+ukrainian.UninstConfirmConfig=Видалити також збережені налаштування та пресети SonicCore (%ProgramData%\SonicCore)?
+german.UninstConfirmConfig=Möchten Sie auch gespeicherte SonicCore-Presets und Einstellungen löschen (%ProgramData%\SonicCore)?
+english.UninstConfirmTestSign=Windows Test Signing mode is currently enabled. Turn Test Signing OFF now? (Requires reboot to hide the Test Mode watermark; keep ON if other test-signed drivers use it.)
 russian.UninstConfirmTestSign=В Windows сейчас включён тестовый режим (Test Signing). Отключить его? (Уберёт надпись «Тестовый режим» после перезагрузки; оставьте включённым, если он нужен другим драйверам.)
+ukrainian.UninstConfirmTestSign=У Windows зараз увімкнено Тестовий режим (Test Signing). Вимкнути його? (Прибере напис «Тестовий режим» після перезавантаження; залиште увімкненим, якщо він потрібен іншим драйверам.)
+german.UninstConfirmTestSign=Der Windows-Testmodus (Test Signing) ist aktiviert. Jetzt deaktivieren? (Entfernt das Wasserzeichen nach einem Neustart.)
 english.DriverFailMsg=SonicCore driver/service setup returned exit code %1. Check Secure Boot settings or run scripts\install-all.ps1 as Administrator.
 russian.DriverFailMsg=Установка драйвера/службы завершилась с кодом %1. Проверьте, отключён ли Secure Boot в BIOS/UEFI, либо запустите scripts\install-all.ps1 от имени Администратора.
+ukrainian.DriverFailMsg=Встановлення драйвера/служби завершилося з кодом %1. Перевірте налаштування Secure Boot у BIOS/UEFI або запустіть scripts\install-all.ps1 від імені Адміністратора.
+german.DriverFailMsg=Die Treiber-/Dienstinstallation wurde mit Code %1 beendet. Prüfen Sie Secure Boot im UEFI/BIOS oder führen Sie scripts\install-all.ps1 als Administrator aus.
 
 [Tasks]
 Name: "installdriver"; Description: "{cm:TaskDriver}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -75,7 +91,7 @@ Source: "..\scripts\uninstall-all.ps1"; DestDir: "{app}\scripts"; Flags: ignorev
 Source: "..\scripts\download-models.ps1"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\assets\models\onnxruntime.dll"; DestDir: "{commonappdata}\SonicCore\models"; Flags: ignoreversion skipifsourcedoesntexist onlyifdoesntexist
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\README*.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"

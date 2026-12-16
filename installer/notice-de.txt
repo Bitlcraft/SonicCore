@@ -1,0 +1,11 @@
+﻿SonicCore — Wichtiger Hinweis zu Treibersignatur & Anti-Cheat
+
+1. Temporäre Testsignatur (Windows-Testmodus):
+   SonicCore installiert einen nativen C++-WDM-WaveRT-Kernel-Audiotreiber (SonicCoreVad.sys).
+   Da dieser Open-Source-Build ein temporäres lokales Testzertifikat verwendet (ohne kostenpflichtige EV-/Microsoft-WHQL-Signatur), muss der Windows-Testmodus (bcdedit /set testsigning on) aktiviert werden.
+
+2. Anti-Cheat-Warnung:
+   Solange der Windows-Testmodus aktiv ist, können manche Kernel-Anti-Cheat-Systeme (z. B. Riot Vanguard / Valorant oder FACEIT AC) Warnungen anzeigen oder den Spielstart verweigern.
+
+3. Rückstandslose Deinstallation:
+   Über «Windows-Einstellungen -> Apps -> SonicCore» lassen sich Treiber und Dienst jederzeit vollständig entfernen; der Testmodus kann direkt mit deaktiviert werden.
