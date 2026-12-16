@@ -526,7 +526,7 @@ fn audio_worker_loop(
                 }
             }
 
-            let target_buf = out_rate as f64 * 0.016;
+            let target_buf = out_rate as f64 * 0.020;
             for i in 0..4 {
                 let sr = in_rates[i];
                 let queued_out = dsp.playback_buffered_frames(i) as f64

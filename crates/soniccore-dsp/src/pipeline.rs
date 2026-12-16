@@ -46,7 +46,7 @@ struct VirtualPlaybackPipeline {
     scratch_stereo: Vec<f32>,
     out_fifo: VecDeque<f32>,
     gain_smooth: f32,
-    priming: bool,
+    cushion_armed: bool,
     last_out: [f32; 2],
     peak_smooth: f32,
     rms_smooth: f32,
@@ -82,7 +82,7 @@ impl VirtualPlaybackPipeline {
             scratch_stereo: Vec::with_capacity(4096),
             out_fifo: VecDeque::with_capacity(16384),
             gain_smooth: init_gain,
-            priming: true,
+            cushion_armed: true,
             last_out: [0.0; 2],
             peak_smooth: 0.0,
             rms_smooth: 0.0,
@@ -220,11 +220,21 @@ impl VirtualPlaybackPipeline {
         self.peak_smooth = peak.max(self.peak_smooth * 0.85);
         self.rms_smooth = 0.25 * rms + 0.75 * self.rms_smooth;
 
+        // Pre-pad a 14 ms silence cushion once when starting from settled silence
+        // so the channel never runs dry on the very first 10-20 ms Bluetooth burst.
+        if self.cushion_armed {
+            self.out_resampler.reset();
+        }
         let resampled = self.out_resampler.process(
             &self.scratch_stereo,
             in_rate as f64 * drift_ratio,
             out_rate as f64,
         );
+        if self.cushion_armed && !resampled.is_empty() {
+            let cushion_samples = ((out_rate as usize * 14) / 1000) * 2;
+            self.out_fifo.resize(self.out_fifo.len() + cushion_samples, 0.0);
+            self.cushion_armed = false;
+        }
         for &s in resampled {
             self.out_fifo.push_back(s);
         }
@@ -239,16 +249,7 @@ impl VirtualPlaybackPipeline {
         newly_calibrated
     }
 
-    fn mix_into(&mut self, out_stereo: &mut [f32], out_rate: u32) {
-        if self.priming {
-            let prime_cap = ((out_rate as usize * 12) / 1000) * 2;
-            let prime_target = out_stereo.len().min(prime_cap).max(2);
-            if self.out_fifo.len() < prime_target {
-                return;
-            }
-            self.priming = false;
-        }
-
+    fn mix_into(&mut self, out_stereo: &mut [f32], _out_rate: u32) {
         for frame in out_stereo.chunks_exact_mut(2) {
             if self.out_fifo.len() >= 2 {
                 let l = self.out_fifo.pop_front().unwrap();
@@ -264,7 +265,7 @@ impl VirtualPlaybackPipeline {
                 frame[1] += self.last_out[1];
                 if self.last_out[0].abs().max(self.last_out[1].abs()) < 1e-4 {
                     self.last_out = [0.0, 0.0];
-                    self.priming = true;
+                    self.cushion_armed = true;
                 }
             }
         }
@@ -404,11 +405,11 @@ impl SonicCoreDspEngine {
     ) {
         out_master_stereo.fill(0.0);
         let target_frames = out_master_stereo.len() / 2;
-        if target_frames == 0 {
-            return;
-        }
 
+        // Always ingest decoded channel frames into per-channel out_fifo even if target_frames == 0
+        // (e.g. spurious WASAPI wakeup with 0 available space), so packets are never dropped.
         let ids = [ChannelId::Game, ChannelId::Chat, ChannelId::Media, ChannelId::Aux];
+        let process_target_hint = target_frames.max((out_rate as usize / 100).max(240));
         for i in 0..4 {
             let wf = if ids[i] == ChannelId::Chat {
                 Some(&mut self.waveform_chat)
@@ -424,12 +425,18 @@ impl SonicCoreDspEngine {
                 drift_ratios[i],
                 &self.config,
                 &mut self.test_gen,
-                target_frames,
+                process_target_hint,
                 wf,
             ) {
                 self.last_auto_gate = Some((ids[i], cal));
             }
-            self.play_pipelines[i].mix_into(out_master_stereo, out_rate);
+            if target_frames > 0 {
+                self.play_pipelines[i].mix_into(out_master_stereo, out_rate);
+            }
+        }
+
+        if target_frames == 0 {
+            return;
         }
 
         // Mix Mic loopback playback test if active
@@ -695,5 +702,69 @@ mod tests {
         }
         // True 440 Hz @ 48 kHz max delta at peak 0.3 is ~0.017; any >0.08 indicates a click/discontinuity
         assert!(max_step_delta < 0.06, "discontinuity spike detected: {max_step_delta}");
+    }
+
+    #[test]
+    fn process_playback_mix_with_zero_output_still_queues_input() {
+        let cfg = SonicCoreConfig::default();
+        let mut eng = SonicCoreDspEngine::new(cfg);
+        let in_buf = vec![0.25_f32; 441 * 2];
+        let mut empty_out = Vec::<f32>::new();
+        eng.process_playback_mix(
+            [&[], &[], &[], &in_buf],
+            [2, 2, 2, 2],
+            [96000, 48000, 96000, 44100],
+            [1.0; 4],
+            48000,
+            &mut empty_out,
+        );
+        assert!(
+            eng.playback_buffered_frames(3) > 400,
+            "expected Aux frames queued even when hw_avail == 0, got {}",
+            eng.playback_buffered_frames(3)
+        );
+    }
+
+    #[test]
+    fn upsampling_44100_to_48000_aux_tone_stays_continuous_without_clicks() {
+        let cfg = SonicCoreConfig::default();
+        let mut eng = SonicCoreDspEngine::new(cfg);
+        let mut phase = 0.0_f64;
+        let step = 2.0 * std::f64::consts::PI * 440.0 / 44100.0;
+        let mut prev_l = 0.0_f32;
+        let mut max_step_delta = 0.0_f32;
+
+        for blk in 0..16 {
+            let mut in_buf = Vec::with_capacity(441 * 2);
+            for _ in 0..441 {
+                let s = (0.3 * phase.sin()) as f32;
+                phase += step;
+                in_buf.push(s);
+                in_buf.push(s);
+            }
+            // Simulate occasional 0-frame and 960-frame Bluetooth bursts too
+            let out_frames = if blk == 5 { 0 } else if blk == 6 { 960 } else { 480 };
+            let mut out = vec![0.0_f32; out_frames * 2];
+            eng.process_playback_mix(
+                [&[], &[], &[], &in_buf],
+                [2, 2, 2, 2],
+                [96000, 48000, 96000, 44100],
+                [1.0; 4],
+                48000,
+                &mut out,
+            );
+            if blk >= 2 && out_frames > 0 {
+                for frame in out.chunks_exact(2) {
+                    let d = (frame[0] - prev_l).abs();
+                    if d > max_step_delta {
+                        max_step_delta = d;
+                    }
+                    prev_l = frame[0];
+                }
+            } else if let Some(last) = out.chunks_exact(2).last() {
+                prev_l = last[0];
+            }
+        }
+        assert!(max_step_delta < 0.06, "44.1->48kHz burst click detected: {max_step_delta}");
     }
 }

@@ -353,15 +353,32 @@ impl WasapiRenderStream {
                 }
             }
         } else {
-            unsafe {
+            let req_dur = if is_bt { 400_000_i64 } else { 250_000_i64 };
+            let res = unsafe {
                 client.Initialize(
                     AUDCLNT_SHAREMODE_SHARED,
                     AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
-                    0,
+                    req_dur,
                     0,
                     mix_fmt,
                     None,
                 )
+            };
+            if res.is_ok() {
+                Ok(())
+            } else {
+                client = unsafe { dev.Activate(CLSCTX_ALL, None) }
+                    .context("Reactivate IAudioClient for default shared buffer")?;
+                unsafe {
+                    client.Initialize(
+                        AUDCLNT_SHAREMODE_SHARED,
+                        AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
+                        0,
+                        0,
+                        mix_fmt,
+                        None,
+                    )
+                }
             }
         };
 
