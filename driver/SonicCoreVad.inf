@@ -1,0 +1,210 @@
+; SonicCoreVad.inf - SonicCore Virtual Audio Device (WDM/WaveRT)
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGuid={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%ProviderName%
+DriverVer=12/16/2026,1.0.2.0
+CatalogFile=SonicCoreVad.cat
+PnpLockdown=1
+
+[SourceDisksNames]
+1=%DiskName%,,,
+
+[SourceDisksFiles]
+SonicCoreVad.sys=1
+
+[DestinationDirs]
+SonicCoreVad.CopyList=13 ; Driver Store (recommended for Windows 10/11)
+
+[Manufacturer]
+%MfgName%=SonicCore,NTamd64
+
+[SonicCore.NTamd64]
+%DeviceDesc%=SonicCoreVad, ROOT\SonicCoreVad
+
+[SonicCoreVad.NT]
+Include=ks.inf, wdmaudio.inf
+Needs=KS.Registration, WDMAUDIO.Registration
+CopyFiles=SonicCoreVad.CopyList
+AddReg=SonicCoreVad.AddReg
+
+[SonicCoreVad.NT.Services]
+AddService=SonicCoreVad, 0x00000002, SonicCoreVad_Service_Inst
+
+[SonicCoreVad_Service_Inst]
+DisplayName=%ServiceDesc%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%13%\SonicCoreVad.sys
+
+[SonicCoreVad.CopyList]
+SonicCoreVad.sys
+
+[SonicCoreVad.AddReg]
+HKR,,AssociatedFilters,,"wdmaud,redbook"
+HKR,,Driver,,SonicCoreVad.sys
+HKR,Drivers,SubClasses,,"wave,mixer"
+HKR,Drivers\wave\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\mixer\wdmaud.drv,Driver,,wdmaud.drv
+HKR,Drivers\wave\wdmaud.drv,Description,,%DeviceDesc%
+HKR,Drivers\mixer\wdmaud.drv,Description,,%DeviceDesc%
+HKR,MediaCategories\%GUID.Game%,Name,,%Name.Game%
+HKR,MediaCategories\%GUID.Game%,Display,1,00,00,00,00
+HKR,MediaCategories\%GUID.Chat%,Name,,%Name.Chat%
+HKR,MediaCategories\%GUID.Chat%,Display,1,00,00,00,00
+HKR,MediaCategories\%GUID.Media%,Name,,%Name.Media%
+HKR,MediaCategories\%GUID.Media%,Display,1,00,00,00,00
+HKR,MediaCategories\%GUID.Aux%,Name,,%Name.Aux%
+HKR,MediaCategories\%GUID.Aux%,Display,1,00,00,00,00
+HKR,MediaCategories\%GUID.Mic%,Name,,%Name.Mic%
+HKR,MediaCategories\%GUID.Mic%,Display,1,00,00,00,00
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Game%,Name,,%Name.Game%
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Game%,Display,1,00,00,00,00
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Chat%,Name,,%Name.Chat%
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Chat%,Display,1,00,00,00,00
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Media%,Name,,%Name.Media%
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Media%,Display,1,00,00,00,00
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Aux%,Name,,%Name.Aux%
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Aux%,Display,1,00,00,00,00
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Mic%,Name,,%Name.Mic%
+HKLM,SYSTEM\CurrentControlSet\Control\MediaCategories\%GUID.Mic%,Display,1,00,00,00,00
+
+[SonicCoreVad.NT.Interfaces]
+; Game (7.1 Surround Render)
+AddInterface=%KSCATEGORY_AUDIO%,    "WaveGame", SonicCore.I.WaveGame
+AddInterface=%KSCATEGORY_RENDER%,   "WaveGame", SonicCore.I.WaveGame
+AddInterface=%KSCATEGORY_REALTIME%, "WaveGame", SonicCore.I.WaveGame
+AddInterface=%KSCATEGORY_AUDIO%,    "TopoGame", SonicCore.I.TopoGame
+AddInterface=%KSCATEGORY_TOPOLOGY%, "TopoGame", SonicCore.I.TopoGame
+
+; Chat (Stereo Render)
+AddInterface=%KSCATEGORY_AUDIO%,    "WaveChat", SonicCore.I.WaveChat
+AddInterface=%KSCATEGORY_RENDER%,   "WaveChat", SonicCore.I.WaveChat
+AddInterface=%KSCATEGORY_REALTIME%, "WaveChat", SonicCore.I.WaveChat
+AddInterface=%KSCATEGORY_AUDIO%,    "TopoChat", SonicCore.I.TopoChat
+AddInterface=%KSCATEGORY_TOPOLOGY%, "TopoChat", SonicCore.I.TopoChat
+
+; Media (Stereo/Surround Render)
+AddInterface=%KSCATEGORY_AUDIO%,    "WaveMedia", SonicCore.I.WaveMedia
+AddInterface=%KSCATEGORY_RENDER%,   "WaveMedia", SonicCore.I.WaveMedia
+AddInterface=%KSCATEGORY_REALTIME%, "WaveMedia", SonicCore.I.WaveMedia
+AddInterface=%KSCATEGORY_AUDIO%,    "TopoMedia", SonicCore.I.TopoMedia
+AddInterface=%KSCATEGORY_TOPOLOGY%, "TopoMedia", SonicCore.I.TopoMedia
+
+; Aux (Stereo/Surround Render)
+AddInterface=%KSCATEGORY_AUDIO%,    "WaveAux", SonicCore.I.WaveAux
+AddInterface=%KSCATEGORY_RENDER%,   "WaveAux", SonicCore.I.WaveAux
+AddInterface=%KSCATEGORY_REALTIME%, "WaveAux", SonicCore.I.WaveAux
+AddInterface=%KSCATEGORY_AUDIO%,    "TopoAux", SonicCore.I.TopoAux
+AddInterface=%KSCATEGORY_TOPOLOGY%, "TopoAux", SonicCore.I.TopoAux
+
+; Mic (Virtual Capture)
+AddInterface=%KSCATEGORY_AUDIO%,    "WaveMic", SonicCore.I.WaveMic
+AddInterface=%KSCATEGORY_CAPTURE%,  "WaveMic", SonicCore.I.WaveMic
+AddInterface=%KSCATEGORY_REALTIME%, "WaveMic", SonicCore.I.WaveMic
+AddInterface=%KSCATEGORY_AUDIO%,    "TopoMic", SonicCore.I.TopoMic
+AddInterface=%KSCATEGORY_TOPOLOGY%, "TopoMic", SonicCore.I.TopoMic
+
+; Interface registration sections
+[SonicCore.I.WaveGame]
+AddReg=SonicCore.I.WaveGame.AddReg
+[SonicCore.I.WaveGame.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Game"
+
+[SonicCore.I.TopoGame]
+AddReg=SonicCore.I.TopoGame.AddReg
+[SonicCore.I.TopoGame.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Game"
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x1
+
+[SonicCore.I.WaveChat]
+AddReg=SonicCore.I.WaveChat.AddReg
+[SonicCore.I.WaveChat.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Chat"
+
+[SonicCore.I.TopoChat]
+AddReg=SonicCore.I.TopoChat.AddReg
+[SonicCore.I.TopoChat.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Chat"
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x1
+
+[SonicCore.I.WaveMedia]
+AddReg=SonicCore.I.WaveMedia.AddReg
+[SonicCore.I.WaveMedia.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Media"
+
+[SonicCore.I.TopoMedia]
+AddReg=SonicCore.I.TopoMedia.AddReg
+[SonicCore.I.TopoMedia.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Media"
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x1
+
+[SonicCore.I.WaveAux]
+AddReg=SonicCore.I.WaveAux.AddReg
+[SonicCore.I.WaveAux.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Aux"
+
+[SonicCore.I.TopoAux]
+AddReg=SonicCore.I.TopoAux.AddReg
+[SonicCore.I.TopoAux.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Aux"
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x1
+
+[SonicCore.I.WaveMic]
+AddReg=SonicCore.I.WaveMic.AddReg
+[SonicCore.I.WaveMic.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Mic"
+
+[SonicCore.I.TopoMic]
+AddReg=SonicCore.I.TopoMic.AddReg
+[SonicCore.I.TopoMic.AddReg]
+HKR,,CLSID,,%Proxy.CLSID%
+HKR,,FriendlyName,,"SonicCore Mic"
+HKR,EP\0,%PKEY_AudioEndpoint_Association%,,%KSNODETYPE_ANY%
+HKR,EP\0,%PKEY_AudioEndpoint_Supports_EventDriven_Mode%,0x00010001,0x1
+
+[Strings]
+ProviderName="SonicCore Audio"
+MfgName="SonicCore"
+DiskName="SonicCore Virtual Audio Driver Disk"
+DeviceDesc="SonicCore Virtual Audio Device"
+ServiceDesc="SonicCore Virtual Audio Kernel Driver"
+
+Proxy.CLSID="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
+KSCATEGORY_AUDIO="{6994AD04-93EF-11D0-A3CC-00A0C9223196}"
+KSCATEGORY_RENDER="{65E8773E-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_CAPTURE="{65E8773D-8F56-11D0-A3B9-00A0C9223196}"
+KSCATEGORY_TOPOLOGY="{DDA54A40-1E4C-11D1-A050-405705C10000}"
+KSCATEGORY_REALTIME="{EB115FFC-10C8-4964-831D-6DCB02E6F23F}"
+KSNODETYPE_ANY="{00000000-0000-0000-0000-000000000000}"
+
+PKEY_AudioEndpoint_Association="{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},2"
+PKEY_AudioEndpoint_Supports_EventDriven_Mode="{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},7"
+
+GUID.Game="{A110C001-5A10-4D01-9001-000000000001}"
+GUID.Chat="{A110C002-5A10-4D01-9001-000000000002}"
+GUID.Media="{A110C003-5A10-4D01-9001-000000000003}"
+GUID.Aux="{A110C004-5A10-4D01-9001-000000000004}"
+GUID.Mic="{A110C005-5A10-4D01-9001-000000000005}"
+
+Name.Game="SonicCore Game"
+Name.Chat="SonicCore Chat"
+Name.Media="SonicCore Media"
+Name.Aux="SonicCore Aux"
+Name.Mic="SonicCore Mic"

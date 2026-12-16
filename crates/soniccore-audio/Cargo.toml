@@ -1,0 +1,10 @@
+[package]
+name = "soniccore-audio"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+soniccore-common = { path = "../soniccore-common" }
+anyhow.workspace = true
+crossbeam-channel.workspace = true
+windows.workspace = true

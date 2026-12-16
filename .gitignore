@@ -1,0 +1,30 @@
+# Rust / Cargo build outputs
+/target/
+**/*.rs.bk
+
+# Release packaging artifacts
+/dist/
+
+# Driver build & signing outputs (never commit private certs or compiled .sys/.pdb)
+/driver/x64/
+/driver/obj/
+*.sys
+*.pdb
+*.cat
+*.pfx
+*.p12
+*.snk
+*.cer
+*.tmp
+*.log
+
+# External runtime DLLs / ONNX models (fetched via scripts/download-models.ps1 or release bundle)
+/assets/models/*.dll
+/assets/models/*.onnx
+
+# IDE / OS junk
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.user

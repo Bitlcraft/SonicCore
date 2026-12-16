@@ -1,0 +1,12 @@
+[package]
+name = "soniccore-dsp"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+soniccore-common = { path = "../soniccore-common" }
+anyhow.workspace = true
+nnnoiseless.workspace = true
+rustfft.workspace = true
+ndarray.workspace = true
+ort.workspace = true

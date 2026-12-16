@@ -1,0 +1,16 @@
+[package]
+name = "soniccore-service"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+soniccore-common = { path = "../soniccore-common" }
+soniccore-dsp = { path = "../soniccore-dsp" }
+soniccore-audio = { path = "../soniccore-audio" }
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+crossbeam-channel.workspace = true
+serde_json.workspace = true
+windows.workspace = true
+windows-service.workspace = true
