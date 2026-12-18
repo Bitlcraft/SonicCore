@@ -22,6 +22,10 @@ Entwickelt in **Rust + C++ WDM** — **kein Electron, kein Chromium, kein Python
 
 ---
 
+> [!IMPORTANT]
+> **ARCHIVIERTES REPOSITORY — Nachfolger: [SonicCore — VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**  
+> Diese Version mit selbstsigniertem Kernel-Treiber (`SonicCoreVad.sys`) wurde archiviert. Nutzen Sie bitte die neue **[VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)** (ohne Testmodus, 100% Anti-Cheat-kompatibel).
+
 > [!WARNING]
 > **Temporäre Treibersignatur (`Test Signing`) & Anti-Cheat-Hinweis**  
 > Der virtuelle Kernel-Audiotreiber (`SonicCoreVad.sys`) ist mit einem **temporären selbstsignierten Testzertifikat** signiert (ohne kostenpflichtige EV-/Microsoft-WHQL-Signatur). Während der Installation wird der Windows-**Testmodus** aktiviert (`bcdedit /set testsigning on`; erfordert 1 Neustart).  

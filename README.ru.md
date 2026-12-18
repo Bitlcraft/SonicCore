@@ -22,6 +22,13 @@
 
 ---
 
+> [!IMPORTANT]
+> **АРХИВНЫЙ РЕПОЗИТОРИЙ — Актуальная версия: [SonicCore — VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**  
+> Данная версия с самоподписанным драйвером (`SonicCoreVad.sys`) переведена в архив. Используйте новую редакцию **[VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**:
+> - **Без собственных драйверов ядра и БЕЗ тестового режима Windows** (без надписи «Тестовый режим»)
+> - **100% совместимость с античитами** (Riot Vanguard, FACEIT AC, BattlEye, EAC)
+> - На базе **WHQL VB-Audio Virtual Cable + Windows 10/11 WASAPI Process Loopback** (перетаскивание программ без обрывов звука в браузере и без щелчков)
+
 > [!WARNING]
 > **Временная подпись драйвера (`Test Signing`) и античиты**  
 > Виртуальный kernel-драйвер (`SonicCoreVad.sys`) подписан **временным локальным тестовым сертификатом** (без платной коммерческой подписи EV Code Signing / Microsoft WHQL). Поэтому при установке включается **Тестовый режим Windows** (`bcdedit /set testsigning on`, появляется водяной знак «Тестовый режим» и нужна 1 перезагрузка).  

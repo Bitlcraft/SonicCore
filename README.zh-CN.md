@@ -22,6 +22,10 @@
 
 ---
 
+> [!IMPORTANT]
+> **已归档仓库 — 请使用新版：[SonicCore — VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**  
+> 此包含自签名内核驱动 (`SonicCoreVad.sys`) 的旧版本已归档。请前往新版 **[VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**（无需开启 Windows 测试模式，100% 兼容反作弊系统）。
+
 > [!WARNING]
 > **临时驱动签名 (`Test Signing`) 与反作弊警告**  
 > 本项目的内核虚拟音频驱动 (`SonicCoreVad.sys`) 使用**本地临时自签名测试证书**签署（未购买商业 EV / Microsoft WHQL 认证签名）。安装驱动时会自动开启 Windows **测试模式**（`bcdedit /set testsigning on`，桌面右下角会显示“测试模式”水印，并需重启 1 次生效）。  

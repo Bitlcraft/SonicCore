@@ -22,6 +22,10 @@
 
 ---
 
+> [!IMPORTANT]
+> **АРХІВНИЙ РЕПОЗИТОРІЙ — Актуальна версія: [SonicCore — VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**  
+> Цю версію із самопідписаним драйвером (`SonicCoreVad.sys`) перенесено в архів. Використовуйте нову редакцію **[VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)** (без `Test Signing`, 100% сумісно з античітами).
+
 > [!WARNING]
 > **Тимчасовий підпис драйвера (`Test Signing`) та античити**  
 > Віртуальний драйвер ядра (`SonicCoreVad.sys`) підписано **тимчасовим локальним тестовим сертифікатом** (без комерційного EV Code Signing / Microsoft WHQL). Під час встановлення вмикається **Тестовий режим Windows** (`bcdedit /set testsigning on`, з'являється напис «Тестовий режим» і потрібне 1 перезавантаження).  

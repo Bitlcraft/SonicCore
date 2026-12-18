@@ -22,6 +22,13 @@ Built purely in **Rust + C++ WDM** — **zero Electron, zero Chromium, zero Pyth
 
 ---
 
+> [!IMPORTANT]
+> **ARCHIVED REPOSITORY — Superseded by [SonicCore — VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**  
+> This original kernel-driver edition (`SonicCoreVad.sys`) has been archived in favor of the new **[VB-CABLE Edition](https://github.com/Bitlcraft/SonicCore-VBCable-Edition)**:
+> - **Zero custom kernel drivers** and **NO Windows Test Signing mode** (no `"Test Mode"` watermark)
+> - **100% compatible with anti-cheats** (Riot Vanguard, FACEIT AC, BattlEye, EAC)
+> - Powered by **WHQL VB-Audio Virtual Cable + Windows 10/11 WASAPI Process Loopback** (instant per-app routing with zero browser audio drops & click-free Bluetooth drift compensation)
+
 > [!WARNING]
 > **Temporary Driver Signature (`Test Signing`) & Anti-Cheat Notice**  
 > The virtual kernel audio driver (`SonicCoreVad.sys`) is signed with a **temporary local self-signed test certificate** (rather than a commercial EV / Microsoft WHQL attestation signature). Installing the driver enables Windows **Test Signing mode** (`bcdedit /set testsigning on`, which displays the *"Test Mode"* watermark and requires 1 reboot).  
